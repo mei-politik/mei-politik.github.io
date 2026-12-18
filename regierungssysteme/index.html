@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Regierungssysteme im Vergleich · Übungsseite</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#1f4f8f;--acc2:#173d70;--accSoft:#e8eef8;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+.cheat{overflow-x:auto}.cheat tr:first-child td{font-weight:700;background:var(--soft)}.cheat td:first-child{font-weight:600}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+<script src="/warp-in.js?v=6"></script>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <a class="homeBtn" href="/#uebungen" title="Zurück zur Gerald 2 Galaxie" style="display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;white-space:nowrap">← 🪐 <span>Galaxie</span></a>
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "politik12-regierungssysteme",
+  subject: "Politik · Klasse 12",
+  title: "Regierungssysteme im Vergleich",
+  intro: "Deutschland, USA, Frankreich: parlamentarisch, präsidentiell, semipräsidentiell. Trainiere Institutionen, Verfahren und Fachbegriffe – mit Tipps, Erklärungen und Abzeichen. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Politik-Unterricht",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Institutionen kennen",          xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Verfahren und Zusammenhänge",   xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Analysieren und vergleichen",   xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"de", icon:"🇩🇪", title:"Deutschland", sub:"Parlamentarisches System",
+      basis:[
+        {type:"gap", q:"Der Bundeskanzler wird vom ___ gewählt.", a:["Bundestag","Deutschen Bundestag"], hint:"Das Parlament, das alle vier Jahre vom Volk gewählt wird.", explain:"Art. 63 GG: Der Bundestag wählt den Kanzler auf Vorschlag des Bundespräsidenten."},
+        {type:"choice", q:"Wer wählt den Bundespräsidenten?", options:["das Volk direkt","die Bundesversammlung","der Bundesrat"], a:1, hint:"Ein Gremium, das nur für diese Wahl zusammentritt.", explain:"Die Bundesversammlung besteht aus allen Bundestagsabgeordneten und ebenso vielen Delegierten der Landesparlamente."},
+        {type:"truefalse", q:"Die Wahlperiode des Bundestages dauert vier Jahre.", a:true, hint:"Denk an den Rhythmus der Bundestagswahlen.", explain:"Richtig: Art. 39 GG – vier Jahre."},
+        {type:"choice", q:"Wen vertritt der Bundesrat?", options:["die Länder","die Parteien","die Gemeinden"], a:0, hint:"Föderalismus!", explain:"Im Bundesrat wirken die Länder durch Mitglieder ihrer Landesregierungen an der Gesetzgebung des Bundes mit."},
+        {type:"truefalse", q:"Deutschland hat ein präsidentielles Regierungssystem.", a:false, hint:"Wovon hängt die Bundesregierung ab?", explain:"Falsch: Deutschland ist parlamentarisch – die Regierung braucht das Vertrauen der Bundestagsmehrheit."},
+        {type:"gap", q:"Über Streitfragen zum Grundgesetz entscheidet das ___ in Karlsruhe.", a:["Bundesverfassungsgericht","BVerfG"], hint:"Das höchste deutsche Gericht für Verfassungsfragen.", explain:"Das Bundesverfassungsgericht in Karlsruhe wacht über die Einhaltung des Grundgesetzes."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie kann der Bundestag den Kanzler vorzeitig abwählen?", options:["durch eine Volksabstimmung","durch ein konstruktives Misstrauensvotum","durch einfachen Mehrheitsbeschluss ohne Nachfolger"], a:1, hint:"Art. 67 GG.", explain:"Der Bundestag kann den Kanzler nur abwählen, indem er mit Mehrheit seiner Mitglieder einen Nachfolger wählt."},
+        {type:"gap", q:"Das Recht des Kanzlers, die Grundzüge der Politik zu bestimmen, heißt ___.", a:["Richtlinienkompetenz"], hint:"Art. 65 GG – „Der Bundeskanzler bestimmt die Richtlinien der Politik“.", explain:"Richtlinienkompetenz: Der Kanzler gibt die politische Linie vor; die Minister leiten ihre Ressorts innerhalb dieser Linie selbstständig (Ressortprinzip)."},
+        {type:"truefalse", q:"Der Bundespräsident kann den Bundeskanzler nach eigenem Ermessen entlassen.", a:false, hint:"Von wessen Vertrauen hängt der Kanzler ab?", explain:"Falsch: Der Kanzler hängt vom Vertrauen des Bundestages ab, nicht vom Bundespräsidenten."},
+        {type:"choice", q:"Wie viele Amtszeiten in Folge sind für den Bundespräsidenten höchstens möglich?", options:["eine","zwei","beliebig viele"], a:1, hint:"Art. 54 GG erlaubt eine anschließende Wiederwahl.", explain:"Eine Amtszeit dauert fünf Jahre; eine anschließende Wiederwahl ist nur einmal zulässig."},
+        {type:"sort", q:"Bringe den Weg eines Bundesgesetzes in die richtige Reihenfolge.", items:["Gesetzentwurf aus der Mitte des Bundestages","Beschluss im Bundestag nach drei Lesungen","Behandlung im Bundesrat","Gegenzeichnung und Ausfertigung","Verkündung im Bundesgesetzblatt"], hint:"Erst beschließt der Bundestag, dann kommen die Länder ins Spiel.", explain:"Entwurf → Bundestag → Bundesrat → Gegenzeichnung durch Regierung und Ausfertigung durch den Bundespräsidenten → Verkündung."},
+        {type:"gap", q:"Im ersten Wahlgang braucht ein Kanzlerkandidat die Stimmen der Mehrheit aller Mitglieder des Bundestages, die sogenannte ___.", a:["Kanzlermehrheit","absolute Mehrheit"], hint:"Der Begriff enthält das Amt.", explain:"Kanzlermehrheit = absolute Mehrheit der gesetzlichen Mitgliederzahl des Bundestages."}
+      ],
+      profi:[
+        {type:"choice", q:"Warum heißt das Misstrauensvotum in Deutschland „konstruktiv“?", options:["Weil der Bundestag zugleich einen Nachfolger wählen muss","Weil es nur mit Zweidrittelmehrheit möglich ist","Weil der Bundesrat zustimmen muss"], a:0, hint:"Lehre aus der Weimarer Republik: kein Sturz ohne Alternative.", explain:"Eine bloß „destruktive“ Mehrheit, die nur stürzt, reicht nicht – so sollen regierungslose Phasen wie in Weimar verhindert werden."},
+        {type:"truefalse", q:"Der Bundestag kann sich mit einfacher Mehrheit selbst auflösen.", a:false, hint:"Gibt es im Grundgesetz ein Selbstauflösungsrecht?", explain:"Falsch: Ein Selbstauflösungsrecht gibt es nicht. Vorzeitige Neuwahlen sind nur über Art. 68 (gescheiterte Vertrauensfrage) oder Art. 63 Abs. 4 GG möglich."},
+        {type:"gap", q:"Verliert der Kanzler die Vertrauensfrage, kann der Bundespräsident auf seinen Vorschlag den Bundestag ___.", a:["auflösen"], hint:"Art. 68 GG.", explain:"Der Bundespräsident kann den Bundestag binnen 21 Tagen auflösen – er muss es aber nicht."},
+        {type:"choice", q:"Was unterscheidet ein Zustimmungsgesetz von einem Einspruchsgesetz?", options:["Beim Zustimmungsgesetz kann der Bundesrat das Gesetz endgültig verhindern","Beim Zustimmungsgesetz muss das Volk zustimmen","Beim Einspruchsgesetz entscheidet das Bundesverfassungsgericht"], a:0, hint:"Was passiert, wenn der Bundesrat Nein sagt?", explain:"Einen Einspruch kann der Bundestag überstimmen; bei Zustimmungsgesetzen scheitert das Gesetz ohne die Zustimmung des Bundesrates."},
+        {type:"truefalse", q:"Im parlamentarischen System bilden Regierung und Parlamentsmehrheit eine politische Einheit – die Kontrolle der Regierung leistet vor allem die Opposition.", a:true, hint:"Stichwort „neuer Dualismus“.", explain:"Richtig: Der Gegensatz verläuft nicht zwischen Parlament und Regierung, sondern zwischen Regierungsmehrheit und Opposition."},
+        {type:"sort", q:"Ordne die Schritte, wenn ein Kanzler Neuwahlen über die Vertrauensfrage herbeiführt.", items:["Kanzler stellt die Vertrauensfrage","Bundestag spricht ihm nicht mehrheitlich das Vertrauen aus","Kanzler schlägt die Auflösung vor","Bundespräsident löst den Bundestag auf","Neuwahl innerhalb von 60 Tagen"], hint:"Art. 68 und Art. 39 GG.", explain:"Vertrauensfrage → verloren → Vorschlag an den Bundespräsidenten → Auflösung → Neuwahl binnen 60 Tagen."}
+      ]},
+    { id:"usa", icon:"🇺🇸", title:"USA", sub:"Präsidentielles System",
+      basis:[
+        {type:"choice", q:"Wer ist in den USA zugleich Staatsoberhaupt und Regierungschef?", options:["der Präsident","der Sprecher des Repräsentantenhauses","der Vizepräsident"], a:0, hint:"Eine einzige Person an der Spitze der Exekutive.", explain:"Der Präsident vereint beide Ämter – die Exekutive ist „geschlossen“."},
+        {type:"gap", q:"Der US-Kongress besteht aus dem Repräsentantenhaus und dem ___.", a:["Senat"], hint:"Die Kammer der Bundesstaaten.", explain:"Kongress = Repräsentantenhaus (435 Abgeordnete) + Senat (100 Senatorinnen und Senatoren)."},
+        {type:"truefalse", q:"Der US-Präsident wird für vier Jahre gewählt.", a:true, hint:"Präsidentschaftswahlen: 2016, 2020, 2024 …", explain:"Richtig: vier Jahre, höchstens zwei Amtszeiten (22. Verfassungszusatz)."},
+        {type:"choice", q:"Wie viele Senatorinnen und Senatoren stellt jeder Bundesstaat?", options:["eine Person","zwei","je nach Einwohnerzahl"], a:1, hint:"50 Staaten, 100 Sitze.", explain:"Jeder Staat stellt zwei – unabhängig von der Größe."},
+        {type:"truefalse", q:"Der Kongress kann den Präsidenten durch ein Misstrauensvotum abwählen.", a:false, hint:"Strikte Gewaltentrennung!", explain:"Falsch: Es gibt nur das Impeachment bei schweren Amtsvergehen, keine Abwahl aus politischen Gründen."},
+        {type:"gap", q:"Der Präsident kann ein Gesetz des Kongresses mit seinem ___ zunächst stoppen.", a:["Veto"], hint:"Lateinisch „ich verbiete“.", explain:"Mit dem Veto verweigert der Präsident seine Unterschrift; der Kongress kann es überstimmen."}
+      ],
+      standard:[
+        {type:"gap", q:"Ein Veto kann der Kongress mit einer ___-Mehrheit in beiden Kammern überstimmen.", a:["Zweidrittel","zwei Drittel","2/3","zweidrittel"], hint:"Mehr als eine einfache Mehrheit.", explain:"Mit zwei Dritteln in Repräsentantenhaus UND Senat wird das Gesetz trotz Veto gültig (override)."},
+        {type:"choice", q:"Wie viele Stimmen von Wahlleuten braucht man, um Präsident zu werden?", options:["218","270","300"], a:1, hint:"Absolute Mehrheit von 538.", explain:"Das Electoral College hat 538 Stimmen; 270 sind die absolute Mehrheit."},
+        {type:"truefalse", q:"Die Richter am Supreme Court werden vom Volk gewählt.", a:false, hint:"Präsident und Senat wirken zusammen.", explain:"Falsch: Der Präsident nominiert, der Senat bestätigt – die Richter amtieren auf Lebenszeit."},
+        {type:"choice", q:"Wer bestätigt die vom Präsidenten nominierten Bundesrichter und Minister?", options:["das Repräsentantenhaus","der Senat","der Supreme Court"], a:1, hint:"„Advice and consent“.", explain:"Der Senat muss zustimmen – ein Beispiel für Checks and Balances."},
+        {type:"sort", q:"Bringe die Präsidentschaftswahl in die richtige Reihenfolge.", items:["Vorwahlen (Primaries und Caucuses)","Nominierungsparteitage","Wahltag im November","Abstimmung der Wahlleute im Dezember","Amtseinführung am 20. Januar"], hint:"Erst wählen die Parteien ihre Kandidaten aus.", explain:"Vorwahlen → Parteitage → Wahltag → Electoral College → Inauguration."},
+        {type:"gap", q:"Die Kongresswahlen in der Mitte der Amtszeit des Präsidenten heißen ___.", a:["Midterms","Midterm Elections","Midterm-Wahlen","Zwischenwahlen","Midterm"], hint:"Englisch „mid“ = Mitte.", explain:"Bei den Midterms werden das ganze Repräsentantenhaus und ein Drittel des Senats neu gewählt."}
+      ],
+      profi:[
+        {type:"choice", q:"Wie läuft ein Amtsenthebungsverfahren (Impeachment) ab?", options:["Das Repräsentantenhaus erhebt Anklage, der Senat urteilt mit Zweidrittelmehrheit","Der Senat erhebt Anklage, der Supreme Court urteilt","Das Volk entscheidet in einem Referendum"], a:0, hint:"Beide Kammern haben verschiedene Rollen.", explain:"Das Repräsentantenhaus klagt mit einfacher Mehrheit an, der Senat verurteilt nur mit zwei Dritteln."},
+        {type:"truefalse", q:"Ein Kabinettsmitglied darf zugleich Abgeordnete:r im Kongress sein.", a:false, hint:"Art. I, Section 6 der US-Verfassung.", explain:"Falsch: Inkompatibilität – Exekutive und Legislative sind auch personell getrennt."},
+        {type:"choice", q:"Warum war die Fraktionsdisziplin im US-Kongress traditionell schwächer als im Bundestag?", options:["Weil keine Regierung von einer stabilen Parlamentsmehrheit getragen werden muss","Weil Abgeordnete keiner Partei angehören dürfen","Weil der Kongress nur beratende Funktion hat"], a:0, hint:"Was müsste eine Mehrheit im Bundestag „schützen“?", explain:"Die Regierung hängt nicht vom Kongress ab, also gibt es keinen Zwang zur geschlossenen Mehrheit. (Durch die starke Polarisierung stimmen die Parteien heute aber oft geschlossener ab.)"},
+        {type:"gap", q:"Gehören Präsident und Kongressmehrheit unterschiedlichen Parteien an, spricht man von ___ Government.", a:["Divided"], hint:"Englisch „geteilt“.", explain:"Divided Government erschwert die Gesetzgebung, weil der Präsident auf die gegnerische Partei angewiesen ist."},
+        {type:"truefalse", q:"Der Präsident kann den Kongress auflösen und Neuwahlen ansetzen.", a:false, hint:"Gegenstück zum fehlenden Misstrauensvotum.", explain:"Falsch: Die Wahltermine sind fest; weder kann der Kongress den Präsidenten stürzen noch der Präsident den Kongress auflösen."},
+        {type:"sort", q:"Ordne nach der Länge der Amtszeit – von kurz nach lang.", items:["Abgeordnete im Repräsentantenhaus","Präsident","Senatorinnen und Senatoren","Richter am Supreme Court"], hint:"Eine Amtszeit endet erst mit Tod, Rücktritt oder Amtsenthebung.", explain:"2 Jahre < 4 Jahre < 6 Jahre < Lebenszeit."}
+      ]},
+    { id:"fr", icon:"🇫🇷", title:"Frankreich", sub:"Semipräsidentielles System",
+      basis:[
+        {type:"gap", q:"Der französische Präsident wird direkt vom ___ gewählt.", a:["Volk","Wahlvolk"], hint:"Keine Wahlleute, kein Parlament.", explain:"Seit 1962 wird der Präsident direkt gewählt – das gibt ihm eine eigene demokratische Legitimation."},
+        {type:"choice", q:"Wie lange dauert die Amtszeit des französischen Präsidenten?", options:["4 Jahre","5 Jahre","7 Jahre"], a:1, hint:"„Quinquennat“.", explain:"Seit 2002 fünf Jahre; vorher waren es sieben (Septennat)."},
+        {type:"truefalse", q:"In Frankreich gibt es neben dem Präsidenten auch einen Premierminister.", a:true, hint:"Die Exekutive hat zwei Köpfe.", explain:"Richtig: doppelte Exekutive aus Präsident und Premierminister mit Regierung."},
+        {type:"choice", q:"Wer ernennt den Premierminister?", options:["der Präsident","die Nationalversammlung","der Senat"], a:0, hint:"Art. 8 der Verfassung.", explain:"Der Präsident ernennt den Premierminister – in der Praxis muss dieser aber von der Mehrheit der Nationalversammlung toleriert werden."},
+        {type:"truefalse", q:"Die heutige Verfassung Frankreichs stammt aus dem Jahr 1958 (Fünfte Republik).", a:true, hint:"Charles de Gaulle.", explain:"Richtig: Die Verfassung der Fünften Republik wurde 1958 unter de Gaulle beschlossen."},
+        {type:"gap", q:"Die direkt gewählte Kammer des französischen Parlaments heißt ___.", a:["Nationalversammlung","Assemblée nationale","Assemblee nationale"], hint:"Französisch: Assemblée …", explain:"Die Nationalversammlung hat 577 Abgeordnete; die zweite Kammer ist der Senat."}
+      ],
+      standard:[
+        {type:"choice", q:"Was passiert, wenn bei der Präsidentschaftswahl im ersten Wahlgang niemand die absolute Mehrheit erreicht?", options:["Das Parlament wählt","Stichwahl zwischen den beiden Bestplatzierten","Wer die meisten Stimmen hat, ist gewählt"], a:1, hint:"Zwei Wochen später wird erneut gewählt.", explain:"Im zweiten Wahlgang treten nur noch die zwei Bestplatzierten an."},
+        {type:"gap", q:"Regieren ein Präsident und ein Premierminister aus gegnerischen politischen Lagern, nennt man das ___.", a:["Cohabitation","Kohabitation"], hint:"Französisch für „Zusammenleben“.", explain:"In der Cohabitation bestimmt vor allem der Premierminister die Innenpolitik."},
+        {type:"truefalse", q:"Der französische Präsident kann die Nationalversammlung auflösen.", a:true, hint:"Art. 12 der Verfassung.", explain:"Richtig – allerdings nicht erneut innerhalb eines Jahres nach den Neuwahlen."},
+        {type:"choice", q:"Wem gegenüber ist die Regierung des Premierministers laut Verfassung politisch verantwortlich?", options:["nur dem Präsidenten","der Nationalversammlung","dem Verfassungsrat"], a:1, hint:"Motion de censure.", explain:"Die Nationalversammlung kann die Regierung mit einem Misstrauensantrag stürzen (Art. 49)."},
+        {type:"sort", q:"Ordne die drei Cohabitations zeitlich.", items:["Mitterrand und Chirac","Mitterrand und Balladur","Chirac und Jospin"], hint:"Mitterrand war von 1981 bis 1995 Präsident.", explain:"1986–1988, 1993–1995, 1997–2002."},
+        {type:"truefalse", q:"Die Mitglieder des französischen Senats werden direkt vom Volk gewählt.", a:false, hint:"Wer wählt die Senatoren?", explain:"Falsch: Der Senat wird indirekt gewählt, vor allem von Vertreterinnen und Vertretern der Gemeinden, Departements und Regionen."}
+      ],
+      profi:[
+        {type:"gap", q:"Nach Artikel ___ der Verfassung kann die Regierung ein Gesetz ohne Abstimmung durchbringen, wenn kein Misstrauensantrag Erfolg hat.", a:["49.3","49 Abs. 3","49 Absatz 3","49,3"], hint:"Ein Artikel, ein Absatz – oft in den Nachrichten.", explain:"Art. 49 Abs. 3: Die Regierung verbindet das Gesetz mit ihrem Fortbestand; nur ein erfolgreicher Misstrauensantrag stoppt es."},
+        {type:"choice", q:"Welcher Politikwissenschaftler prägte den Begriff „semipräsidentielles System“?", options:["Winfried Steffani","Maurice Duverger","Max Weber"], a:1, hint:"Ein Franzose.", explain:"Maurice Duverger beschrieb so Systeme mit direkt gewähltem Präsidenten und parlamentsverantwortlicher Regierung."},
+        {type:"truefalse", q:"Seit 2008 darf niemand mehr als zwei aufeinanderfolgende Amtszeiten als Präsident ausüben.", a:true, hint:"Verfassungsreform unter Sarkozy.", explain:"Richtig: Die Reform von 2008 begrenzt auf zwei Amtszeiten in Folge."},
+        {type:"choice", q:"Welche Folge hatte die Verkürzung der Amtszeit auf fünf Jahre (2002) vor allem?", options:["Präsidentschafts- und Parlamentswahl liegen nah beieinander – eine Cohabitation wird unwahrscheinlicher","Der Präsident darf seitdem Gesetze allein beschließen","Der Senat wurde abgeschafft"], a:0, hint:"Beide Wahlen finden jetzt im selben Jahr statt.", explain:"Wer die Präsidentschaftswahl gewinnt, bekommt meist kurz darauf auch eine Mehrheit in der Nationalversammlung."},
+        {type:"truefalse", q:"In der Cohabitation verliert der Präsident jeden Einfluss auf die Außen- und Verteidigungspolitik.", a:false, hint:"Stichwort „domaine réservé“.", explain:"Falsch: Außen- und Verteidigungspolitik gelten traditionell als Vorbehaltsbereich des Präsidenten; in der Innenpolitik dominiert dann der Premierminister."},
+        {type:"sort", q:"Bringe die Schritte nach einer Auflösung der Nationalversammlung in eine sinnvolle Reihenfolge.", items:["Präsident löst die Nationalversammlung auf","Neuwahl in zwei Wahlgängen","Neue Mehrheitsverhältnisse in der Nationalversammlung","Präsident ernennt einen Premierminister, den die Mehrheit trägt"], hint:"Der Premierminister braucht die Duldung des Parlaments.", explain:"Auflösung → Neuwahl → neue Mehrheit → Premierminister, der von ihr toleriert wird."}
+      ]},
+    { id:"vergleich", icon:"⚖️", title:"Systeme vergleichen", sub:"Alle drei Länder im Blick",
+      basis:[
+        {type:"choice", q:"Welches Land hat ein präsidentielles Regierungssystem?", options:["Deutschland","USA","Frankreich"], a:1, hint:"Strikte Gewaltentrennung, keine Abwahl der Regierung.", explain:"Die USA sind das klassische präsidentielle System."},
+        {type:"choice", q:"Welches Land hat ein semipräsidentielles System?", options:["Deutschland","USA","Frankreich"], a:2, hint:"Präsident UND Premierminister.", explain:"Frankreich: direkt gewählter Präsident + parlamentsverantwortliche Regierung."},
+        {type:"truefalse", q:"In allen drei Ländern wird das Staatsoberhaupt direkt vom Volk gewählt.", a:false, hint:"Bundesversammlung, Wahlleute, …", explain:"Falsch: Nur in Frankreich direkt. In Deutschland wählt die Bundesversammlung, in den USA formal das Electoral College."},
+        {type:"gap", q:"Die Aufteilung der Staatsmacht in Legislative, Exekutive und Judikative nennt man ___.", a:["Gewaltenteilung","Gewaltentrennung"], hint:"Montesquieu.", explain:"Gewaltenteilung soll Machtmissbrauch verhindern."},
+        {type:"choice", q:"Wer ist in Deutschland Regierungschef?", options:["der Bundespräsident","der Bundeskanzler","der Bundestagspräsident"], a:1, hint:"Er bestimmt die Richtlinien der Politik.", explain:"Der Bundeskanzler leitet die Regierung; der Bundespräsident ist Staatsoberhaupt."},
+        {type:"truefalse", q:"Die Legislative ist die gesetzgebende Gewalt.", a:true, hint:"Lateinisch lex = Gesetz.", explain:"Richtig: Legislative = Gesetzgebung, Exekutive = Ausführung, Judikative = Rechtsprechung."}
+      ],
+      standard:[
+        {type:"choice", q:"In welchem Land kann das Parlament die Regierung NICHT aus politischen Gründen abberufen?", options:["Deutschland","USA","Frankreich"], a:1, hint:"Dort gibt es nur das Impeachment.", explain:"In den USA ist die Exekutive vom Vertrauen des Kongresses unabhängig."},
+        {type:"choice", q:"In welchem Land hat das Staatsoberhaupt die geringste politische Macht?", options:["Deutschland","USA","Frankreich"], a:0, hint:"Vor allem repräsentative Aufgaben.", explain:"Der Bundespräsident ist vor allem repräsentativ und integrierend tätig; die Regierungsmacht liegt beim Kanzler."},
+        {type:"gap", q:"Eine Exekutive aus Präsident und Premierminister nennt man ___ Exekutive.", a:["doppelte","doppelköpfige","zweiköpfige","duale","geteilte","bipolare"], hint:"Sie hat zwei Köpfe.", explain:"Doppelte (doppelköpfige) Exekutive – typisch für Frankreich, in Deutschland nur mit schwachem Staatsoberhaupt."},
+        {type:"truefalse", q:"Sowohl in Deutschland als auch in Frankreich kann das Parlament die Regierung per Misstrauensvotum stürzen.", a:true, hint:"Beide sind parlamentarisch geprägt.", explain:"Richtig – in Deutschland nur konstruktiv, in Frankreich über die motion de censure."},
+        {type:"sort", q:"Sortiere die direkt gewählten Kammern nach ihrer Größe – von klein nach groß.", items:["Repräsentantenhaus (USA)","Nationalversammlung (Frankreich)","Bundestag (Deutschland)"], hint:"435 · 577 · 630", explain:"435 < 577 < 630 Sitze."},
+        {type:"truefalse", q:"In präsidentiellen Systemen können Regierungsmitglieder zugleich Parlamentsabgeordnete sein.", a:false, hint:"Denk an die USA.", explain:"Falsch: Im präsidentiellen System gilt Inkompatibilität von Regierungsamt und Mandat."}
+      ],
+      profi:[
+        {type:"choice", q:"Nach Winfried Steffani ist das entscheidende Kriterium für ein parlamentarisches System …", options:["die Abberufbarkeit der Regierung durch das Parlament aus politischen Gründen","die Direktwahl des Staatsoberhaupts","die Existenz eines Verfassungsgerichts"], a:0, hint:"Kann das Parlament die Regierung „loswerden“?", explain:"Steffanis Hauptkriterium: politische Abberufbarkeit der Regierung. Fehlt sie, ist das System präsidentiell."},
+        {type:"truefalse", q:"Im parlamentarischen System verläuft die Kontrolle vor allem zwischen Regierungsmehrheit und Opposition, im präsidentiellen eher zwischen Präsident und Kongress.", a:true, hint:"Neuer Dualismus vs. alter Dualismus.", explain:"Richtig: Im präsidentiellen System stehen sich Exekutive und Legislative als Institutionen gegenüber."},
+        {type:"choice", q:"Welches Instrument gibt es nur in Frankreich, nicht aber in Deutschland oder den USA?", options:["Veto gegen Gesetze","Auflösung des Parlaments durch das Staatsoberhaupt nach eigenem Ermessen","Verfassungsgerichtsbarkeit"], a:1, hint:"Der Bundespräsident darf nur in Ausnahmefällen auflösen.", explain:"In Frankreich entscheidet der Präsident frei (Art. 12); in Deutschland nur nach Art. 63 Abs. 4 oder 68 GG; in den USA gar nicht."},
+        {type:"gap", q:"Gehört die Parlamentsmehrheit nicht zum Lager des Präsidenten, spricht man in den USA von Divided Government, in Frankreich von ___.", a:["Cohabitation","Kohabitation"], hint:"Französisch für „Zusammenleben“.", explain:"Die Folgen sind verschieden: In Frankreich verlagert sich die Macht zum Premierminister, in den USA droht eher Blockade."},
+        {type:"sort", q:"Ordne die Länder danach, wie leicht das Parlament die Regierung stürzen kann – von schwer nach leicht.", items:["USA","Deutschland","Frankreich"], hint:"Gar nicht · nur mit Nachfolger · Misstrauensantrag mit absoluter Mehrheit.", explain:"USA: keine politische Abwahl. Deutschland: nur konstruktiv. Frankreich: Misstrauensantrag ohne Pflicht, einen Nachfolger zu wählen."},
+        {type:"truefalse", q:"Die Fünfte Republik wurde 1958 auch als Reaktion auf die instabilen Regierungen der Vierten Republik geschaffen.", a:true, hint:"Häufige Regierungswechsel nach 1946.", explain:"Richtig: Ein starker Präsident sollte für Stabilität sorgen (Stichwort „rationalisierter Parlamentarismus“)."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Überblick", rows:[
+      ["","🇩🇪 Deutschland","🇺🇸 USA","🇫🇷 Frankreich"],
+      ["Systemtyp","parlamentarisch","präsidentiell","semipräsidentiell"],
+      ["Staatsoberhaupt","Bundespräsident – Bundesversammlung, 5 Jahre","Präsident – Wahlleute, 4 Jahre, max. 2 Amtszeiten","Präsident – direkt, 5 Jahre, max. 2 in Folge"],
+      ["Regierungschef","Bundeskanzler – vom Bundestag gewählt","Präsident","Premierminister – vom Präsidenten ernannt"],
+      ["Parlament","Bundestag (630, 4 Jahre); Länderkammer Bundesrat","Repräsentantenhaus (435, 2 Jahre) + Senat (100, 6 Jahre)","Nationalversammlung (577, 5 Jahre) + Senat (indirekt, 6 Jahre)"],
+      ["Regierung abwählbar?","ja – konstruktives Misstrauensvotum","nein – nur Impeachment","ja – Misstrauensantrag (motion de censure)"],
+      ["Parlament auflösbar?","nur nach Art. 63 Abs. 4 / Art. 68 GG","nein","ja – durch den Präsidenten (Art. 12)"],
+      ["Verfassungsgericht","Bundesverfassungsgericht","Supreme Court (9 Richter, Lebenszeit)","Conseil constitutionnel"]
+    ]},
+    {title:"Fachbegriffe", rows:[
+      ["Begriff","Bedeutung"],
+      ["Konstruktives Misstrauensvotum","Kanzler wird nur abgewählt, wenn zugleich ein Nachfolger gewählt wird (Art. 67 GG)"],
+      ["Richtlinienkompetenz","Kanzler bestimmt die Grundzüge der Politik (Art. 65 GG)"],
+      ["Checks and Balances","gegenseitige Kontrolle von Präsident, Kongress und Supreme Court"],
+      ["Veto / Override","Präsident stoppt ein Gesetz – Kongress überstimmt mit 2/3 in beiden Kammern"],
+      ["Impeachment","Repräsentantenhaus klagt an, Senat urteilt mit 2/3"],
+      ["Divided Government","Präsident und Kongressmehrheit aus verschiedenen Parteien"],
+      ["Cohabitation","Präsident und Parlamentsmehrheit (Premierminister) aus gegnerischen Lagern"],
+      ["Art. 49 Abs. 3","Gesetz gilt ohne Abstimmung, wenn kein Misstrauensantrag Erfolg hat"],
+      ["Steffani-Kriterium","parlamentarisch = Regierung ist vom Parlament politisch abberufbar"]
+    ]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Versuch’s noch einmal.","Kein Problem – Fehler gehören zum Lernen.","Nicht ganz. Lies die Aufgabe nochmal genau.","Noch nicht – ein Blick in den Spickzettel hilft."],
+  rightMsgs: ["Richtig! 🎉","Stark argumentiert! 💪","Genau so! ✅","Verfassungsfest! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Wahlberechtigte:r","Ratsmitglied","Abgeordnete:r","Ausschussvorsitz","Minister:in","Regierungschef:in","Verfassungslegende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#4b3fd9","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
